@@ -369,7 +369,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `is_admin`) VALUES
-(1, 'admin', 'admin@admin.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.AQubh4a', 1);
+(1, 'admin', 'admin@admin.com', '$2a$10$aTUSvTt2WAFEutsjsHkCkuFvdyQAwlS4pwM2aF51UKTjos0KVOevu', 1);
 
 --
 -- Indexes for dumped tables
