@@ -6,156 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
     <link rel="stylesheet" th:href="@{/assets/css/main.css}" />
     <noscript><link rel="stylesheet" th:href="@{/assets/css/noscript.css}" /></noscript>
-    <style>
-        /* General styling for the main content area */
-        #main.wrapper.style1 {
-            background-color: #272833; /* Dark background for the main section, matching navibar */
-            color: #f5f5f5; /* Light text color for general content */
-        }
-
-        /* Table container styling */
-        .table-container {
-            margin-top: 2em;
-            background-color: #333440; /* Slightly lighter dark background for tables, contrasting with main */
-            padding: 2em;
-            border-radius: 8px;
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3); /* More prominent shadow for dark theme */
-            color: #f5f5f5; /* Light text inside container */
-        }
-
-        /* Table styling */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1em;
-            color: #f5f5f5; /* Light text for table content */
-        }
-        th, td {
-            padding: 12px 15px; /* Slightly more padding */
-            border: 1px solid rgba(255, 255, 255, 0.3); /* Lighter border for dark theme, consistent with main.css */
-            text-align: left;
-        }
-        th {
-            background-color: #1c1d26; /* Very dark background for headers, matching body background */
-            color: #e44c65; /* Theme's accent color for headers */
-            font-weight: bold;
-            text-transform: uppercase; /* Make headers uppercase */
-        }
-        tr:nth-child(even) {
-            background-color: #22232e; /* Slightly darker for even rows */
-        }
-        tr:hover {
-            background-color: #444; /* Highlight on hover */
-        }
-
-        /* Button group styling */
-        .button-group {
-            text-align: center;
-            margin-bottom: 2em;
-        }
-        .button-group .button {
-            margin: 0 0.75em; /* More space between buttons */
-            padding: 12px 25px; /* Larger buttons */
-            font-size: 1.1em;
-            background-color: #e44c65; /* Theme's accent color for buttons */
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-        }
-        .button-group .button:hover {
-            background-color: #e76278; /* Darker accent color on hover, consistent with main.css */
-        }
-
-        /* Hidden class for JavaScript toggling */
-        .hidden {
-            display: none;
-        }
-
-        /* Header text color for the main section */
-        #main .major h2, #main .major p {
-            color: #f5f5f5; /* Light color for section headers */
-        }
-
-        /* General form element styling for dark theme */
-        input[type="text"],
-        input[type="email"],
-        input[type="password"],
-        select,
-        textarea {
-            background-color: #333440; /* Dark background for input fields, matching table container */
-            color: #f5f5f5; /* Light text color */
-            border: 1px solid rgba(255, 255, 255, 0.3); /* Darker border, consistent with main.css */
-            padding: 10px;
-            border-radius: 5px;
-        }
-        input[type="text"]:focus,
-        input[type="email"]:focus,
-        input[type="password"]:focus,
-        select:focus,
-        textarea:focus {
-            border-color: #e44c65; /* Theme's accent color on focus */
-        }
-        /* Ensure buttons not specifically styled (like the logout button if it's not 'primary') also fit */
-        button {
-            background-color: #e44c65; /* Theme's accent color for general buttons */
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            padding: 10px 20px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-        }
-        button:hover {
-            background-color: #e76278; /* Darker accent color on hover */
-        }
-    </style>
 </head>
 <body class="is-preload landing">
 <div id="page-wrapper">
 
     <!-- Header -->
-    <header id="header">
-        <h1 id="logo"><a th:href="@{/}">EcoHaul</a></h1>
-        <nav id="nav">
-            <ul>
-                <li><a th:href="@{/}">Home</a></li>
-                <li>
-                    <a href="#">Services</a>
-                    <ul>
-                        <li><a href="left-sidebar.html">Residential</a></li>
-                        <li><a href="right-sidebar.html">Commercial</a></li>
-                        <li><a href="no-sidebar.html">Industrial</a></li>
-                        <li>
-                            <a href="#">Special Waste</a>
-                            <ul>
-                                <li><a href="#">Hazardous</a></li>
-                                <li><a href="#">Electronic</a></li>
-                                <li><a href="#">Construction</a></li>
-                                <li><a href="#">Organic</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </li>
-                <li><a href="elements.html">About Us</a></li>
-                <!-- Single Database option for admin -->
-                <li th:if="${isAdmin}"><a th:href="@{/database}">Database</a></li>
-                <!-- Conditional rendering for login/logout -->
-                <li th:if="${userName}">
-                    <span th:if="${isAdmin}" style="color: red; margin-right: 0.5em;">You are admin!</span>
-                    <span style="color: blue; margin-right: 1em;" th:text="${userName}">User Name</span>
-                </li>
-                <li th:if="${userName}">
-                    <form th:action="@{/logout}" method="post">
-                        <button type="submit" class="button primary">Logout</button>
-                    </form>
-                </li>
-                <li th:unless="${userName}"><a th:href="@{/login}" class="button primary">Login</a></li>
-                <li th:unless="${userName}"><a th:href="@{/register}" class="button primary">Register</a></li>
-            </ul>
-        </nav>
-    </header>
+    <div th:replace="~{fragments/header :: header}"></div>
 
     <!-- Main -->
     <div id="main" class="wrapper style1">
@@ -267,6 +123,7 @@
             <li><a href="#" class="icon brands alt fa-facebook-f"><span class="label">Facebook</span></a></li>
             <li><a href="#" class="icon brands alt fa-linkedin-in"><span class="label">LinkedIn</span></a></li>
             <li><a href="#" class="icon brands alt fa-instagram"><span class="label">Instagram</span></a></li>
+            <li><a href="#" class="icon brands alt fa-github"><span class="label">GitHub</span></a></li>
             <li><a href="#" class="icon solid alt fa-envelope"><span class="label">Email</span></a></li>
         </ul>
         <ul class="copyright">
@@ -294,7 +151,7 @@
         // Show the selected table container
         document.getElementById(tableId).classList.remove('hidden');
     }
-    // Optionally, show the users table by default when the page loads
+    // Show the users table by default when the page loads
     document.addEventListener('DOMContentLoaded', () => {
         showTable('users-table');
     });

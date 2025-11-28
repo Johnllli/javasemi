@@ -11,47 +11,7 @@
 		<div id="page-wrapper">
 
 			<!-- Header -->
-				<header id="header">
-					<h1 id="logo"><a th:href="@{/}">EcoHaul</a></h1>
-					<nav id="nav">
-						<ul>
-							<li><a th:href="@{/}">Home</a></li>
-							<li>
-								<a href="#">Services</a>
-								<ul>
-									<li><a href="left-sidebar.html">Residential</a></li>
-									<li><a href="right-sidebar.html">Commercial</a></li>
-									<li><a href="no-sidebar.html">Industrial</a></li>
-									<li>
-										<a href="#">Special Waste</a>
-										<ul>
-											<li><a href="#">Hazardous</a></li>
-											<li><a href="#">Electronic</a></li>
-											<li><a href="#">Construction</a></li>
-											<li><a href="#">Organic</a></li>
-										</ul>
-									</li>
-								</ul>
-							</li>
-							<li><a href="elements.html">About Us</a></li>
-							<li><a href="/contact">Contact</a></li>
-							<!-- Single Database link, visible only to admins -->
-							<li th:if="${isAdmin}"><a th:href="@{/database}" class="button primary">Database</a></li>
-							<!-- Conditional rendering for login/logout -->
-							<li th:if="${userName}">
-								<span th:if="${isAdmin}" style="color: red; margin-right: 0.5em;">You are admin!</span>
-								<span style="color: blue; margin-right: 1em;" th:text="${userName}">User Name</span>
-							</li>
-							<li th:if="${userName}">
-								<form th:action="@{/logout}" method="post">
-									<button type="submit" class="button primary">Logout</button>
-								</form>
-							</li>
-							<li th:unless="${userName}"><a th:href="@{/login}" class="button primary">Login</a></li>
-							<li th:unless="${userName}"><a th:href="@{/register}" class="button primary">Register</a></li>
-						</ul>
-					</nav>
-				</header>
+			<div th:replace="~{fragments/header :: header}"></div>
 
 			<!-- Banner -->
 				<section id="banner">

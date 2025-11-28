@@ -4,6 +4,7 @@ import com.example.javasemi.models.Message;
 import com.example.javasemi.models.User;
 import com.example.javasemi.repository.MessageRepository;
 import com.example.javasemi.repository.UserRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -16,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.sql.Timestamp;
+import java.util.List;
 
 @Controller
 public class AuthController {
@@ -118,5 +120,20 @@ public class AuthController {
         messageRepo.save(message);
         redirectAttributes.addFlashAttribute("success", "Message sent successfully!");
         return "redirect:/contact";
+    }
+
+    @GetMapping("/messages")
+    public String showMessages(Model model, Principal principal) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
+        List<Message> messages = messageRepo.findAll(Sort.by(Sort.Direction.DESC, "sentAt"));
+        model.addAttribute("messages", messages);
+        String email = principal.getName();
+        User user = userRepo.findByEmail(email);
+        if (user != null) {
+            model.addAttribute("userName", user.getName());
+        }
+        return "messages";
     }
 }
