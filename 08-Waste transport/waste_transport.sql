@@ -1,44 +1,42 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Nov 27, 2025 at 12:25 AM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
-
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
-SET time_zone = "+00:00";
-
-
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `waste_transport`
+-- 1. Table structure for table `services`
 --
-CREATE DATABASE IF NOT EXISTS `waste_transport` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `waste_transport`;
+CREATE TABLE `services` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `wtype` varchar(10) NOT NULL,
+  `description` text DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `services`
+--
+INSERT INTO `services` (`id`, `wtype`, `description`) VALUES
+(1, 'pla', 'Plastic waste: PET bottle, cosmetic flasks (PP+HDPE), bags.'),
+(2, 'gla', 'Glass waste: coloured and white glass.'),
+(3, 'green', 'Green waste: compostable garden waste.'),
+(4, 'pap', 'Paper waste: newspapers, books, cardboard boxes.'),
+(5, 'com', 'Communal waste: solid, residential, non-degradable, non-hazardous waste.');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `calendar`
+-- 2. Table structure for table `calendar`
 --
-
 CREATE TABLE `calendar` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `sdate` date NOT NULL,
-  `servid` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `servid` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `servid` (`servid`),
+  CONSTRAINT `calendar_ibfk_1` FOREIGN KEY (`servid`) REFERENCES `services` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=158 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `calendar`
 --
-
 INSERT INTO `calendar` (`id`, `sdate`, `servid`) VALUES
 (1, '2018-01-03', 1),
 (2, '2018-01-03', 4),
@@ -201,20 +199,21 @@ INSERT INTO `calendar` (`id`, `sdate`, `servid`) VALUES
 -- --------------------------------------------------------
 
 --
--- Table structure for table `resdems`
+-- 3. Table structure for table `resdems`
 --
-
 CREATE TABLE `resdems` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `demand` date NOT NULL,
   `servid` int(11) NOT NULL,
-  `quantity` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `quantity` int(11) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `servid` (`servid`),
+  CONSTRAINT `resdems_ibfk_1` FOREIGN KEY (`servid`) REFERENCES `services` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=111 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `resdems`
 --
-
 INSERT INTO `resdems` (`id`, `demand`, `servid`, `quantity`) VALUES
 (1, '2018-01-04', 5, 1),
 (2, '2018-01-11', 5, 1),
@@ -308,7 +307,7 @@ INSERT INTO `resdems` (`id`, `demand`, `servid`, `quantity`) VALUES
 (90, '2018-10-10', 3, 2),
 (91, '2018-10-10', 5, 1),
 (92, '2018-10-15', 3, 2),
-(93, '2018-10-18', 5),
+(93, '2018-10-18', 5, 1),
 (94, '2018-10-22', 3, 6),
 (95, '2018-10-25', 5, 1),
 (96, '2018-10-31', 3, 3),
@@ -330,129 +329,37 @@ INSERT INTO `resdems` (`id`, `demand`, `servid`, `quantity`) VALUES
 -- --------------------------------------------------------
 
 --
--- Table structure for table `services`
+-- 4. Table structure for table `users`
 --
-
-CREATE TABLE `services` (
-  `id` int(11) NOT NULL,
-  `wtype` varchar(10) NOT NULL,
-  `description` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `services`
---
-
-INSERT INTO `services` (`id`, `wtype`, `description`) VALUES
-(1, 'pla', 'Plastic waste: PET bottle, cosmetic flasks (PP+HDPE), bags.'),
-(2, 'gla', 'Glass waste: coloured and white glass.'),
-(3, 'green', 'Green waste: compostable garden waste.'),
-(4, 'pap', 'Paper waste: newspapers, books, cardboard boxes.'),
-(5, 'com', 'Communal waste: solid, residential, non-degradable, non-hazardous waste.');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `users`
---
-
 CREATE TABLE `users` (
-  `id` bigint(20) NOT NULL,
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) NOT NULL,
   `email` varchar(255) NOT NULL,
   `password` varchar(255) NOT NULL,
-  `is_admin` tinyint(1) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `is_admin` tinyint(1) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UK_email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `users`
 --
-
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `is_admin`) VALUES
 (1, 'admin', 'admin@admin.com', '$2a$10$aTUSvTt2WAFEutsjsHkCkuFvdyQAwlS4pwM2aF51UKTjos0KVOevu', 1);
 
-
--- message
-CREATE TABLE message (
-                         id INT AUTO_INCREMENT PRIMARY KEY,
-                         name VARCHAR(255) NOT NULL,
-                         email VARCHAR(255) NOT NULL,
-                         role VARCHAR(50) NOT NULL,
-                         message TEXT NOT NULL,
-                         sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
+-- --------------------------------------------------------
 
 --
--- Indexes for dumped tables
+-- 5. Table structure for table `message`
 --
+CREATE TABLE `message` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(255) NOT NULL,
+  `email` VARCHAR(255) NOT NULL,
+  `role` VARCHAR(50) NOT NULL,
+  `message` TEXT NOT NULL,
+  `sent_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Indexes for table `calendar`
---
-ALTER TABLE `calendar`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `servid` (`servid`);
-
---
--- Indexes for table `resdems`
---
-ALTER TABLE `resdems`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `servid` (`servid`);
-
---
--- Indexes for table `services`
---
-ALTER TABLE `services`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `users`
---
-ALTER TABLE `users`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `UK_email` (`email`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `calendar`
---
-ALTER TABLE `calendar`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=158;
-
---
--- AUTO_INCREMENT for table `resdems`
---
-ALTER TABLE `resdems`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=111;
-
---
--- AUTO_INCREMENT for table `users`
---
-ALTER TABLE `users`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `calendar`
---
-ALTER TABLE `calendar`
-  ADD CONSTRAINT `calendar_ibfk_1` FOREIGN KEY (`servid`) REFERENCES `services` (`id`);
-
---
--- Constraints for table `resdems`
---
-ALTER TABLE `resdems`
-  ADD CONSTRAINT `resdems_ibfk_1` FOREIGN KEY (`servid`) REFERENCES `services` (`id`);
 COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;

@@ -8,15 +8,15 @@
             <!-- Removed About Us link -->
             <li><a th:href="@{/contact}">Contact</a></li>
             <li th:if="${#authentication.principal != 'anonymousUser'}"><a th:href="@{/messages}">Messages</a></li>
-            <!-- Admin-only links -->
-            <li th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}"><a th:href="@{/database}">Database</a></li>
-            <li th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}"><a th:href="@{/charts}">Charts</a></li>
-            <li th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}"><a th:href="@{/calendar-crud}">Calendar CRUD</a></li>
-            <li th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}"><a th:href="@{/api/services}">Rest API Menu</a></li>
+            <!-- Links accessible by any authenticated user -->
+            <li th:if="${#authentication.principal != 'anonymousUser'}"><a th:href="@{/database}">Database</a></li>
+            <li th:if="${#authentication.principal != 'anonymousUser'}"><a th:href="@{/charts}">Charts</a></li>
+            <li th:if="${#authentication.principal != 'anonymousUser'}"><a th:href="@{/calendar-crud}">Calendar CRUD</a></li>
+            <li th:if="${#authentication.principal != 'anonymousUser'}"><a th:href="@{/api/services}">Rest API Menu</a></li>
             <!-- Conditional rendering for login/logout -->
             <li th:if="${#authentication.principal != 'anonymousUser'}">
                 <span th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}" style="color: red; margin-right: 0.5em;">You are admin!</span>
-                <span style="color: blue; margin-right: 1em;" th:text="${#authentication.name}">User Name</span>
+                <span style="color: #FFFFB3; margin-right: 1em;" th:text="${#authentication.name}">User Name</span>
             </li>
             <li th:if="${#authentication.principal != 'anonymousUser'}">
                 <form th:action="@{/logout}" method="post">

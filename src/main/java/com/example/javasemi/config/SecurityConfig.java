@@ -64,11 +64,11 @@ public class SecurityConfig {
         return http
                 .csrf(AbstractHttpConfigurer::disable) // Using method reference
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/index", "/index.html", "/register", "/contact", "/css/**", "/js/**", "/assets/**", "/images/**").permitAll() // Added /contact and /assets/** and /images/**
-                        .requestMatchers("/api/services/**").permitAll() // Permit all requests to /api/services/**
-                        .requestMatchers("/messages").hasAnyRole("USER", "ADMIN")
-                        .requestMatchers("/admin").hasRole("ADMIN")
-                        .anyRequest().authenticated() // Changed to authenticated() for any other request
+                        .requestMatchers("/", "/index", "/index.html", "/register", "/contact", "/css/**", "/js/**", "/assets/**", "/images/**").permitAll()
+                        .requestMatchers("/api/services/**").permitAll() // Still permit all for API
+                        .requestMatchers("/messages", "/database", "/charts", "/calendar-crud").hasAnyRole("USER", "ADMIN") // Accessible by any authenticated user
+                        .requestMatchers("/admin").hasRole("ADMIN") // Admin menu remains admin-only
+                        .anyRequest().authenticated() // All other requests require authentication
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
@@ -79,7 +79,6 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/")
                         .permitAll()
                 )
-                // Removed explicit authenticationProvider() as Spring Boot auto-configures it
                 .build();
     }
 }
