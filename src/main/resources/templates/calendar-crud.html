@@ -1,0 +1,131 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>EcoHaul - Calendar CRUD</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <link rel="stylesheet" th:href="@{/assets/css/main.css}" />
+    <noscript><link rel="stylesheet" th:href="@{/assets/css/noscript.css}" /></noscript>
+</head>
+<body class="is-preload landing">
+<div id="page-wrapper">
+
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <!-- Main -->
+    <div id="main" class="wrapper style1">
+        <div class="container">
+            <header class="major">
+                <h2>Calendar Entries Management</h2>
+                <p>Create, Read, Update, Delete Calendar Entries</p>
+            </header>
+
+            <section>
+                <!-- Message from RedirectAttributes -->
+                <div th:if="${message}" class="alert alert-info">
+                    <p th:text="${message}"></p>
+                </div>
+
+                <!-- Add New Calendar Entry Form (Moved to Top) -->
+                <h3>Add New Calendar Entry</h3>
+                <form th:action="@{/calendar-crud/add}" th:object="${calendar}" method="post">
+                    <div class="row gtr-uniform">
+                        <div class="col-6 col-12-xsmall">
+                            <label for="sdate">Schedule Date</label>
+                            <input type="date" th:field="*{sdate}" id="sdate" required />
+                        </div>
+                        <div class="col-6 col-12-xsmall">
+                            <label for="servid">Service Type</label>
+                            <select th:field="*{servid}" id="servid" required>
+                                <option value="">-- Select Service --</option>
+                                <option th:each="service : ${services}"
+                                        th:value="${service.id}"
+                                        th:text="${service.wtype}">Plastic</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <ul class="actions">
+                                <li><input type="submit" value="Add Entry" class="primary" /></li>
+                                <li><input type="reset" value="Reset" /></li>
+                            </ul>
+                        </div>
+                    </div>
+                </form>
+
+                <hr />
+
+                <!-- All Calendar Entries Table (with Pagination) -->
+                <h3>All Calendar Entries</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Schedule Date</th>
+                            <th>Service Type</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="entry : ${calendarPage.content}">
+                            <td th:text="${entry.id}">1</td>
+                            <td th:text="${entry.sdate}">2025-01-01</td>
+                            <td>
+                                <span th:each="service : ${services}" th:if="${service.id == entry.servid}" th:text="${service.wtype}"></span>
+                            </td>
+                            <td>
+                                <a th:href="@{/calendar-crud/edit/{id}(id=${entry.id})}" class="button small">Edit</a>
+                                <a th:href="@{/calendar-crud/delete/{id}(id=${entry.id})}" class="button small alt" onclick="return confirm('Are you sure you want to delete this entry?');">Delete</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Controls -->
+                <div th:if="${calendarPage.totalPages > 0}" class="pagination-controls">
+                    <ul class="actions">
+                        <li th:class="${calendarPage.first ? 'disabled' : ''}">
+                            <a th:href="@{/calendar-crud(page=${calendarPage.number - 1}, size=${calendarPage.size})}" class="button small">Previous</a>
+                        </li>
+                        <li th:each="i : ${#numbers.sequence(0, calendarPage.totalPages - 1)}" th:class="${calendarPage.number == i ? 'active' : ''}">
+                            <a th:href="@{/calendar-crud(page=${i}, size=${calendarPage.size})}" class="button small" th:text="${i + 1}">1</a>
+                        </li>
+                        <li th:class="${calendarPage.last ? 'disabled' : ''}">
+                            <a th:href="@{/calendar-crud(page=${calendarPage.number + 1}, size=${calendarPage.size})}" class="button small">Next</a>
+                        </li>
+                    </ul>
+                </div>
+
+            </section>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer">
+        <ul class="icons">
+            <li><a href="#" class="icon brands alt fa-twitter"><span class="label">Twitter</span></a></li>
+            <li><a href="#" class="icon brands alt fa-facebook-f"><span class="label">Facebook</span></a></li>
+            <li><a href="#" class="icon brands alt fa-linkedin-in"><span class="label">LinkedIn</span></a></li>
+            <li><a href="#" class="icon solid alt fa-envelope"><span class="label">Email</span></a></li>
+        </ul>
+        <ul class="copyright">
+            <li>&copy; EcoHaul Waste Solutions. All rights reserved.</li><li>Design: <a href="http://html5up.net">HTML5 UP</a></li>
+        </ul>
+    </footer>
+
+</div>
+
+<!-- Scripts -->
+<script th:src="@{/assets/js/jquery.min.js}"></script>
+<script th:src="@{/assets/js/jquery.scrolly.min.js}"></script>
+<script th:src="@{/assets/js/jquery.dropotron.min.js}"></script>
+<script th:src="@{/assets/js/jquery.scrollex.min.js}"></script>
+<script th:src="@{/assets/js/browser.min.js}"></script>
+<script th:src="@{/assets/js/breakpoints.min.js}"></script>
+<script th:src="@{/assets/js/util.js}"></script>
+<script th:src="@{/assets/js/main.js}"></script>
+
+</body>
+</html>

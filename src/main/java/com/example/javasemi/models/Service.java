@@ -10,10 +10,15 @@ public class Service {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(name = "wtype", nullable = false, length = 10)
     private String wtype;
+
+    @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-    public Service() {}
+    // Default constructor
+    public Service() {
+    }
 
     // Getters and Setters
     public Integer getId() {
@@ -38,5 +43,14 @@ public class Service {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    @Override
+    public String toString() {
+        return "Service{" +
+               "id=" + id +
+               ", wtype='" + wtype + '\'' +
+               ", description='" + description + '\'' +
+               '}';
     }
 }

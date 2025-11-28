@@ -11,11 +11,21 @@ public class Calendar {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(name = "sdate", nullable = false)
     private LocalDate sdate;
 
-    private Integer servid; // Assuming this links to a Service entity, but for now, just an Integer
+    @Column(name = "servid", nullable = false)
+    private Integer servid;
 
-    public Calendar() {}
+    // Default constructor
+    public Calendar() {
+    }
+
+    // Constructor with all fields
+    public Calendar(LocalDate sdate, Integer servid) {
+        this.sdate = sdate;
+        this.servid = servid;
+    }
 
     // Getters and Setters
     public Integer getId() {
@@ -40,5 +50,14 @@ public class Calendar {
 
     public void setServid(Integer servid) {
         this.servid = servid;
+    }
+
+    @Override
+    public String toString() {
+        return "Calendar{" +
+               "id=" + id +
+               ", sdate=" + sdate +
+               ", servid=" + servid +
+               '}';
     }
 }
