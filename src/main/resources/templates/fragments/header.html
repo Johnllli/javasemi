@@ -4,25 +4,8 @@
         <ul>
             <li><a th:href="@{/}">Home</a></li>
             <li th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}"><a th:href="@{/admin}">Admin Menu</a></li>
-            <li>
-                <a href="#">Services</a>
-                <ul>
-                    <li><a th:href="@{/menu}">View All Services</a></li>
-                    <li><a href="left-sidebar.html">Residential</a></li>
-                    <li><a href="right-sidebar.html">Commercial</a></li>
-                    <li><a href="no-sidebar.html">Industrial</a></li>
-                    <li>
-                        <a href="#">Special Waste</a>
-                        <ul>
-                            <li><a href="#">Hazardous</a></li>
-                            <li><a href="#">Electronic</a></li>
-                            <li><a href="#">Construction</a></li>
-                            <li><a href="#">Organic</a></li>
-                        </ul>
-                    </li>
-                </ul>
-            </li>
-            <li><a href="elements.html">About Us</a></li>
+            <!-- Removed Services menu -->
+            <!-- Removed About Us link -->
             <li><a th:href="@{/contact}">Contact</a></li>
             <li th:if="${#authentication.principal != 'anonymousUser'}"><a th:href="@{/messages}">Messages</a></li>
             <!-- Admin-only links -->
