@@ -65,6 +65,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable) // Using method reference
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/index", "/index.html", "/register", "/contact", "/css/**", "/js/**", "/assets/**", "/images/**").permitAll() // Added /contact and /assets/** and /images/**
+                        .requestMatchers("/api/services/**").permitAll() // Permit all requests to /api/services/**
                         .requestMatchers("/messages").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/admin").hasRole("ADMIN")
                         .anyRequest().authenticated() // Changed to authenticated() for any other request
