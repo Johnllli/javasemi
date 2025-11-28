@@ -1,6 +1,8 @@
 package com.example.javasemi.controller;
 
+import com.example.javasemi.models.Message;
 import com.example.javasemi.models.User;
+import com.example.javasemi.repository.MessageRepository;
 import com.example.javasemi.repository.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -12,34 +14,34 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.security.Principal; // Import Principal
+import java.security.Principal;
+import java.sql.Timestamp;
 
 @Controller
 public class AuthController {
 
-    private final UserRepository repo;
+    private final UserRepository userRepo;
+    private final MessageRepository messageRepo;
     private final BCryptPasswordEncoder encoder;
 
-    public AuthController(UserRepository repo, BCryptPasswordEncoder encoder) {
-        this.repo = repo;
+    public AuthController(UserRepository userRepo, MessageRepository messageRepo, BCryptPasswordEncoder encoder) {
+        this.userRepo = userRepo;
+        this.messageRepo = messageRepo;
         this.encoder = encoder;
     }
 
-    @GetMapping("/") // New method to handle the root path
+    @GetMapping("/")
     public String index(Model model, Principal principal) {
         if (principal != null) {
-            // User is logged in
-            String email = principal.getName(); // Get the email (username) of the logged-in user
-            User user = repo.findByEmail(email);
+            String email = principal.getName();
+            User user = userRepo.findByEmail(email);
             if (user != null) {
-                model.addAttribute("userName", user.getName()); // Add user's name to the model
-                model.addAttribute("isAdmin", user.getAdmin()); // Add isAdmin flag to the model
-                // --- TEMPORARY LOGGING FOR DEBUGGING ---
+                model.addAttribute("userName", user.getName());
+                model.addAttribute("isAdmin", user.getAdmin());
                 System.out.println("DEBUG: User " + user.getEmail() + " isAdmin: " + user.getAdmin());
-                // ---------------------------------------
             }
         }
-        return "index"; // Return the index.html template
+        return "index";
     }
 
     @GetMapping("/register")
@@ -59,7 +61,7 @@ public class AuthController {
             return "redirect:/register";
         }
 
-        if (repo.findByEmail(email) != null) {
+        if (userRepo.findByEmail(email) != null) {
             redirectAttributes.addFlashAttribute("error", "Email already registered!");
             return "redirect:/register";
         }
@@ -70,7 +72,7 @@ public class AuthController {
         user.setPassword(encoder.encode(password));
         user.setAdmin(false);
 
-        repo.save(user);
+        userRepo.save(user);
 
         redirectAttributes.addFlashAttribute("success", "Registration successful! Please login.");
         return "redirect:/login";
@@ -79,5 +81,42 @@ public class AuthController {
     @GetMapping("/login")
     public String login() {
         return "login";
+    }
+
+    @GetMapping("/contact")
+    public String contactForm() {
+        return "contact";
+    }
+
+    @PostMapping("/contact")
+    public String handleContactForm(@RequestParam("message") String messageContent,
+                                    Principal principal,
+                                    RedirectAttributes redirectAttributes) {
+        Message message = new Message();
+        message.setMessage(messageContent);
+        message.setSentAt(new Timestamp(System.currentTimeMillis()));
+
+        if (principal != null) {
+            String email = principal.getName();
+            User user = userRepo.findByEmail(email);
+            if (user != null) {
+                message.setName(user.getName());
+                message.setEmail(user.getEmail());
+                message.setRole(user.getAdmin() ? "admin" : "normal user");
+            }
+        } else {
+            message.setName("none");
+            message.setEmail("none");
+            message.setRole("visitor");
+        }
+
+        if (messageContent.trim().isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "Message cannot be empty.");
+            return "redirect:/contact";
+        }
+
+        messageRepo.save(message);
+        redirectAttributes.addFlashAttribute("success", "Message sent successfully!");
+        return "redirect:/contact";
     }
 }

@@ -371,6 +371,18 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `is_admin`) VALUES
 (1, 'admin', 'admin@admin.com', '$2a$10$aTUSvTt2WAFEutsjsHkCkuFvdyQAwlS4pwM2aF51UKTjos0KVOevu', 1);
 
+
+-- message
+CREATE TABLE message (
+                         id INT AUTO_INCREMENT PRIMARY KEY,
+                         name VARCHAR(255) NOT NULL,
+                         email VARCHAR(255) NOT NULL,
+                         role VARCHAR(50) NOT NULL,
+                         message TEXT NOT NULL,
+                         sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
 --
 -- Indexes for dumped tables
 --
