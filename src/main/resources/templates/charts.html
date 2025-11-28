@@ -1,0 +1,173 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>EcoHaul - Charts Dashboard</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <link rel="stylesheet" th:href="@{/assets/css/main.css}" />
+    <noscript><link rel="stylesheet" th:href="@{/assets/css/noscript.css}" /></noscript>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart.js Adapter for date scales (still included for completeness, though not strictly needed for this single chart) -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body class="is-preload landing">
+<div id="page-wrapper">
+
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <!-- Main -->
+    <div id="main" class="wrapper style1">
+        <div class="container">
+            <header class="major">
+                <h2>Calendar Entries by Service</h2>
+                <p>Number of scheduled entries for each waste type.</p>
+            </header>
+
+            <section>
+                <div id="calendar-by-service-chart" class="chart-container">
+                    <canvas id="calendarByServiceChartCanvas"></canvas>
+                </div>
+
+                <div class="description-section">
+                    <h3>Waste Type Descriptions</h3>
+                    <div id="waste-descriptions-list">
+                        <!-- Descriptions will be loaded here by JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer">
+        <ul class="icons">
+            <li><a href="#" class="icon brands alt fa-twitter"><span class="label">Twitter</span></a></li>
+            <li><a href="#" class="icon brands alt fa-facebook-f"><span class="label">Facebook</span></a></li>
+            <li><a href="#" class="icon brands alt fa-linkedin-in"><span class="label">LinkedIn</span></a></li>
+            <li><a href="#" class="icon solid alt fa-envelope"><span class="label">Email</span></a></li>
+        </ul>
+        <ul class="copyright">
+            <li>&copy; EcoHaul Waste Solutions. All rights reserved.</li><li>Design: <a href="http://html5up.net">HTML5 UP</a></li>
+        </ul>
+    </footer>
+
+</div>
+
+<!-- Scripts -->
+<script th:src="@{/assets/js/jquery.min.js}"></script>
+<script th:src="@{/assets/js/jquery.scrolly.min.js}"></script>
+<script th:src="@{/assets/js/jquery.dropotron.min.js}"></script>
+<script th:src="@{/assets/js/jquery.scrollex.min.js}"></script>
+<script th:src="@{/assets/js/browser.min.js}"></script>
+<script th:src="@{/assets/js/breakpoints.min.js}"></script>
+<script th:src="@{/assets/js/util.js}"></script>
+<script th:src="@{/assets/js/main.js}"></script>
+<script>
+    let calendarByServiceChart;
+
+    async function fetchChartData(endpoint) {
+        const response = await fetch(endpoint);
+        return response.json();
+    }
+
+    async function renderCalendarByServiceChart() {
+        const data = await fetchChartData('/api/charts/calendar-by-service');
+        const ctx = document.getElementById('calendarByServiceChartCanvas').getContext('2d');
+
+        if (calendarByServiceChart) {
+            calendarByServiceChart.destroy();
+        }
+
+        calendarByServiceChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.labels, // Waste Types
+                datasets: [{
+                    label: 'Number of Calendar Entries',
+                    data: data.data, // Counts
+                    backgroundColor: [
+                        'rgba(255, 159, 64, 0.7)',
+                        'rgba(255, 99, 132, 0.7)',
+                        'rgba(255, 206, 86, 0.7)',
+                        'rgba(75, 192, 192, 0.7)',
+                        'rgba(153, 102, 255, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 159, 64, 1)',
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: 'white'
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Calendar Entries by Waste Type',
+                        color: 'white'
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Waste Type',
+                            color: 'white'
+                        },
+                        ticks: {
+                            color: 'white'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Count',
+                            color: 'white'
+                        },
+                        ticks: {
+                            color: 'white'
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    async function renderWasteDescriptions() {
+        const descriptions = await fetchChartData('/api/charts/service-descriptions');
+        const descriptionsListDiv = document.getElementById('waste-descriptions-list');
+        descriptionsListDiv.innerHTML = ''; // Clear previous content
+
+        descriptions.forEach(service => {
+            const p = document.createElement('p');
+            p.innerHTML = `<strong>${service.wtype.toUpperCase()}:</strong> ${service.description}`;
+            descriptionsListDiv.appendChild(p);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await renderCalendarByServiceChart();
+        await renderWasteDescriptions();
+    });
+</script>
+
+</body>
+</html>

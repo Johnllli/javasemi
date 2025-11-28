@@ -23,8 +23,9 @@
             <li><a href="elements.html">About Us</a></li>
             <li><a th:href="@{/contact}">Contact</a></li>
             <li th:if="${#authentication.principal != 'anonymousUser'}"><a th:href="@{/messages}">Messages</a></li>
-            <!-- Single Database link, visible only to admins -->
+            <!-- Admin-only links -->
             <li th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}"><a th:href="@{/database}">Database</a></li>
+            <li th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}"><a th:href="@{/charts}">Charts</a></li>
             <!-- Conditional rendering for login/logout -->
             <li th:if="${#authentication.principal != 'anonymousUser'}">
                 <span th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}" style="color: red; margin-right: 0.5em;">You are admin!</span>
